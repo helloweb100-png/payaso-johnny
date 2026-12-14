@@ -415,6 +415,13 @@ html:not(.js) .nino__w{opacity:1;transform:none}
 .bc__big{font-family:var(--f-display);font-weight:800;font-size:clamp(1.5rem,5vw,2.6rem)!important;line-height:1.05;color:#fff!important}
 .stamp{width:clamp(84px,22vw,130px);flex:none}
 .stamp__ring{transform-origin:60px 60px;animation:spin 14s linear infinite reverse}
+/* Tarjeta «1 hora»: en móvil/tablet el reloj va a la izquierda y título + texto se apilan a la derecha (antes «espectáculo» se encimaba con el párrafo) */
+@media (max-width:1023px){
+  .bc--a{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:18px;row-gap:6px;align-items:center}
+  .bc--a>.ring{grid-row:1/3}
+  .bc--a>.h3{align-self:end;font-size:clamp(1.1rem,5.2vw,1.6rem)}
+  .bc--a>p{align-self:start}
+}
 @media (min-width:1024px){
   .bento{grid-template-columns:repeat(4,1fr);gap:20px}
   .bc{padding:26px}
