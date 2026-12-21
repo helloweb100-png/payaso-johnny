@@ -782,6 +782,49 @@ const WHATSAPP_NUMBER = "5546087203";
   }
 
   /* ---------------------------------------------------------
+     Música de fondo: botón flotante (abajo a la izquierda).
+     Los navegadores no dejan sonar nada sin que la persona toque la
+     página, así que se intenta al cargar y, si lo bloquean, arranca
+     con el primer toque o tecla. El botón la pausa o la reanuda.
+     --------------------------------------------------------- */
+  function initMusica() {
+    const a = $('#musica'), b = $('#musicaBtn');
+    if (!a || !b) return;
+    a.volume = 0.4;
+    let quiere = true, retomar = false;
+    const pinta = () => {
+      const on = !a.paused;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      b.setAttribute('aria-label', on ? 'Pausar música de fondo' : 'Activar música de fondo');
+    };
+    const toca = () => { try { return Promise.resolve(a.play()); } catch (e) { return Promise.reject(e); } };
+    ['play', 'pause'].forEach((ev) => a.addEventListener(ev, pinta));
+    const gestos = ['pointerdown', 'pointerup', 'keydown'];
+    function quita() { gestos.forEach((g) => document.removeEventListener(g, primero, true)); }
+    function primero(e) {
+      if (b.contains(e.target) || !quiere) return;
+      toca().then(quita, () => {});
+    }
+    gestos.forEach((g) => document.addEventListener(g, primero, true));
+    toca().then(quita, () => {});
+    b.addEventListener('click', () => {
+      quita();
+      if (a.paused) {
+        quiere = true;
+        toca().catch((e) => { if (e && e.name === 'NotSupportedError') b.hidden = true; });
+      } else { quiere = false; a.pause(); }
+    });
+    // Si el navegador oculta la pestaña, se pausa y al volver se reanuda sola
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) { if (!a.paused) { retomar = true; a.pause(); } }
+      else if (retomar && quiere) { retomar = false; toca().catch(() => {}); }
+    });
+    // Si alguien activa el sonido de un video, la música se pausa para no encimarse
+    $$('video').forEach((v) => v.addEventListener('volumechange', () => { if (!v.muted && !a.paused) a.pause(); }));
+  }
+
+  /* ---------------------------------------------------------
      Arranque
      --------------------------------------------------------- */
   function init() {
@@ -801,6 +844,7 @@ const WHATSAPP_NUMBER = "5546087203";
     safe(initTiovivo);
     safe(initCine);
     safe(initReel);
+    safe(initMusica);
     safe(initRuta);
     safe(initForm);
     safe(initFaq);
